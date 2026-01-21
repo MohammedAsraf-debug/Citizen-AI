@@ -7,30 +7,30 @@ Original file is located at
     https://colab.research.google.com/drive/16TEhR1V2d4dKDLTH1VzwCszRS1Z22eJ7
 """
 
-# 📌 Step 1: Install libraries
+#Install libraries
 !pip install transformers torch gradio -q
 
-# 📌 Step 2: Import libraries
+#Import libraries
 from transformers import AutoModelForCausalLM, AutoTokenizer, pipeline
 import gradio as gr
 import datetime
 
-# 📌 Step 3: Load IBM Granite model
+#Load IBM Granite model
 model_name = "ibm-granite/granite-3.2-2b-instruct"  # Lightweight & fast
 tokenizer = AutoTokenizer.from_pretrained(model_name)
 model = AutoModelForCausalLM.from_pretrained(model_name)
 
-# 📌 Step 4: Create pipeline
+#Create pipeline
 generator = pipeline("text-generation", model=model, tokenizer=tokenizer, device=0)
 
-# 📌 Step 5: Chat function
+#Chat function
 def citizen_ai_chat(message, history):
     prompt = "User: " + message + "\nAI:"
     response = generator(prompt, max_length=200, num_return_sequences=1, do_sample=True)
     answer = response[0]["generated_text"].split("AI:")[-1].strip()
     return answer
 
-# 📌 Step 6: Save chat history
+#Save chat history
 def save_history(history):
     filename = f"citizen_ai_chat_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"
     with open(filename, "w", encoding="utf-8") as f:
@@ -38,7 +38,7 @@ def save_history(history):
             f.write(f"👤 User: {user}\n🤖 AI: {bot}\n\n")
     return filename
 
-# 📌 Step 7: Custom Animated UI
+#Custom Animated UI
 css = """
 body {background: linear-gradient(135deg, #667eea, #764ba2);}
 #chatbot {height: 500px; overflow-y: auto;}
@@ -62,14 +62,14 @@ with gr.Blocks(css=css, theme=gr.themes.Soft()) as demo:
         btn_voter = gr.Button("🗳️ How to register for Voter ID?")
         btn_train = gr.Button("🚉 How to book railway tickets?")
 
-    # Response function
+    #Response function
     def respond(message, chat_history):
         bot_reply = citizen_ai_chat(message, [(m["content"], r["content"]) for m, r in chat_history if m["role"]=="user"])
         chat_history.append({"role": "user", "content": message})
         chat_history.append({"role": "assistant", "content": bot_reply})
         return "", chat_history
 
-    # Button actions
+    #Button actions
     msg.submit(respond, [msg, chatbot], [msg, chatbot])
     send.click(respond, [msg, chatbot], [msg, chatbot])
     clear.click(lambda: [], None, chatbot, queue=False)
@@ -80,5 +80,5 @@ with gr.Blocks(css=css, theme=gr.themes.Soft()) as demo:
     btn_voter.click(lambda: "How to register for Voter ID?", None, msg)
     btn_train.click(lambda: "How to book railway tickets?", None, msg)
 
-# 📌 Step 8: Launch app
+#Launch app
 demo.launch()
